@@ -1,0 +1,107 @@
+version: 2
+
+metrics:
+  - name: leads
+    label: "Total Leads"
+    description: "Number of leads generated"
+    type: simple
+    type_params:
+      measure: 
+        name: leads
+    meta:
+      category: "Funnel"
+      business_owner: "Marketing"
+      sla: "daily"
+    tags: ["funnel", "marketing"]
+    
+  - name: mqls
+    label: "Marketing Qualified Leads"
+    description: "Leads that converted to opportunities"
+    type: simple
+    type_params:
+      measure: 
+        name: mqls
+    meta:
+      category: "Funnel"
+      business_owner: "Marketing"
+      sla: "daily"
+      
+  - name: customers
+    label: "Customers Acquired"
+    description: "Leads that became paying customers"
+    type: simple
+    type_params:
+      measure: 
+        name: customers
+    meta:
+      category: "Funnel"
+      business_owner: "Sales"
+      sla: "daily"
+      
+  - name: lead_to_mql_rate
+    label: "Lead to MQL Conversion Rate"
+    description: "Percentage of leads that become marketing qualified"
+    type: derived
+    type_params:
+      expr: "{{ metric('mqls') }} / {{ metric('leads') }}"
+      metrics:
+        - name: mqls
+        - name: leads
+    meta:
+      category: "Conversion"
+      target: 0.25
+      format: "percent"
+      
+  - name: overall_conversion_rate
+    label: "Overall Conversion Rate"
+    description: "Percentage of leads that become customers"
+    type: derived
+    type_params:
+      expr: "{{ metric('customers') }} / {{ metric('leads') }}"
+      metrics:
+        - name: customers
+        - name: leads
+    meta:
+      category: "Conversion"
+      target: 0.03
+      format: "percent"
+      
+  - name: revenue_per_lead
+    label: "Revenue per Lead"
+    description: "Average revenue generated per lead"
+    type: derived
+    type_params:
+      expr: "{{ metric('won_revenue') }} / {{ metric('leads') }}"
+      metrics:
+        - name: won_revenue
+        - name: leads
+    meta:
+      category: "Revenue"
+      target: 45.00
+      format: "currency_usd"
+      
+  - name: average_sales_cycle
+    label: "Average Sales Cycle (Days)"
+    description: "Average days from lead to customer"
+    type: simple
+    type_params:
+      measure: 
+        name: avg_sales_cycle_days
+        filter: "stage = 'closed_won'"
+    meta:
+      category: "Efficiency"
+      target: 45
+      format: "number"
+      
+  - name: funnel_velocity
+    label: "Funnel Velocity"
+    description: "Revenue per day in the funnel"
+    type: derived
+    type_params:
+      expr: "{{ metric('won_revenue') }} / {{ metric('average_sales_cycle') }}"
+      metrics:
+        - name: won_revenue
+        - name: average_sales_cycle
+    meta:
+      category: "Efficiency"
+      format: "currency_usd"

@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Executive Scenario Sandbox | GTM Analytics System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            font-weight: 300;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            min-height: 800px;
+        }
+
+        .sidebar {
+            background: #f8f9fa;
+            padding: 30px;
+            border-right: 1px solid #e9ecef;
+        }
+
+        .scenario-controls {
+            margin-bottom: 40px;
+        }
+
+        .control-group {
+            margin-bottom: 25px;
+        }
+
+        .control-group h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .slider-container {
+            margin-bottom: 20px;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .slider-value {
+            color: #3498db;
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: #e9ecef;
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #3498db;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: #3498db;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .toggle-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .toggle-btn {
+            padding: 10px 15px;
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-btn.active {
+            background: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+
+        .main-content {
+            padding: 40px;
+            display: grid;
+            grid-template-rows: auto 1fr;
+            gap: 40px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .metric-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: 300;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .metric-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .metric-change {
+            font-size: 0.9rem;
+            padding: 3px 8px;
+            border-radius: 12px;
+            display: inline-block;
+        }
+
+        .positive {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .negative {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .chart-title {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .chart {
+            height: 300px;
+            position: relative;
+        }
+
+        .insights-panel {
+            grid-column: 1 / -1;
+            background: #fff8e1;
+            padding: 30px;
+            border-radius: 12px;
+            border-left: 5px solid #f39c12;
+        }
+
+        .insights-title {
+            color: #e67e22;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .insight-item {
+            margin-bottom: 15px;
+            padding-left: 20px;
+            position: relative;
+            color: #2c3e50;
+            line-height: 1.6;
+        }
+
+        .insight-item:before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #f39c12;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.3);
+        }
+
+        .reset-btn {
+            background: #95a5a6;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        .scenario-name {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .scenario-description {
+            color: #6c757d;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        /* Vendor prefix fixes for cross-browser compatibility */
+        @supports not (appearance: none) {
+            input[type="range"] {
+                background: #e9ecef;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Executive Scenario Sandbox</h1>
+            <p class="subtitle">Test GTM strategies using production data models. This tool demonstrates how leadership
+                can interact with the analytics system to make data-driven decisions.</p>
+        </header>
+
+        <div class="dashboard">
+            <!-- Sidebar with controls -->
+            <div class="sidebar">
+                <div class="scenario-controls">
+                    <h2>Scenario Configuration</h2>
+                    <p class="scenario-description">Adjust parameters to see their impact on key business metrics. All
+                        calculations are based on production data models.</p>
+
+                    <div class="control-group">
+                        <h3>📈 Marketing Investment</h3>
+                        <div class="slider-container">
+                            <div class="slider-label">
+                                <span>Marketing Spend Increase</span>
+                                <span class="slider-value" id="spendValue">0%</span>
+                            </div>
+                            <input type="range" id="spendSlider" min="-20" max="50" value="0" step="5">
+                        </div>
+
+                        <div class="slider-container">
+                            <div class="slider-label">
+                                <span>Channel Mix Shift</span>
+                                <span class="slider-value" id="channelValue">Balanced</span>
+                            </div>
+                            <input type="range" id="channelSlider" min="0" max="100" value="50" step="10">
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <h3>🎯 Conversion Optimization</h3>
+                        <div class="slider-container">
+                            <div class="slider-label">
+                                <span>Lead Quality Improvement</span>
+                                <span class="slider-value" id="qualityValue">0%</span>
+                            </div>
+                            <input type="range" id="qualitySlider" min="-10" max="30" value="0" step="5">
+                        </div>
+
+                        <div class="slider-container">
+                            <div class="slider-label">
+                                <span>Sales Cycle Reduction</span>
+                                <span class="slider-value" id="cycleValue">0%</span>
+                            </div>
+                            <input type="range" id="cycleSlider" min="0" max="30" value="0" step="5">
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <h3>💰 Pricing & Retention</h3>
+                        <div class="slider-container">
+                            <div class="slider-label">
+                                <span>Price Increase</span>
+                                <span class="slider-value" id="priceValue">0%</span>
+                            </div>
+                            <input type="range" id="priceSlider" min="0" max="20" value="0" step="2">
+                        </div>
+
+                        <div class="slider-container">
+                            <div class="slider-label">
+                                <span>Customer Retention</span>
+                                <span class="slider-value" id="retentionValue">0%</span>
+                            </div>
+                            <input type="range" id="retentionSlider" min="-5" max="15" value="0" step="2">
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <h3>📊 Attribution Model</h3>
+                        <div class="toggle-group">
+                            <div class="toggle-btn active" data-model="last_touch">Last Touch</div>
+                            <div class="toggle-btn" data-model="multi_touch">Multi-Touch</div>
+                            <div class="toggle-btn" data-model="u_shaped">U-Shaped</div>
+                            <div class="toggle-btn" data-model="time_decay">Time Decay</div>
+                        </div>
+                    </div>
+
+                    <button class="btn-primary" id="applyScenario">Apply Scenario & Calculate Impact</button>
+                    <button class="reset-btn" id="resetScenario">Reset to Current Baseline</button>
+                </div>
+            </div>
+
+            <!-- Main content with metrics and charts -->
+            <div class="main-content">
+                <!-- Key Metrics -->
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-label">LTV:CAC Ratio</div>
+                        <div class="metric-value" id="ltvCacRatio">3.4</div>
+                        <div class="metric-change positive" id="ltvCacChange">+0.0%</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-label">Payback Period</div>
+                        <div class="metric-value" id="paybackPeriod">8.2</div>
+                        <div class="metric-change negative" id="paybackChange">+0.0 months</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-label">Projected Revenue</div>
+                        <div class="metric-value" id="projectedRevenue">$2.4M</div>
+                        <div class="metric-change positive" id="revenueChange">+$0K</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-label">CAC Efficiency</div>
+                        <div class="metric-value" id="cacEfficiency">42%</div>
+                        <div class="metric-change positive" id="efficiencyChange">+0.0%</div>
+                    </div>
+                </div>
+
+                <!-- Charts and Insights -->
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <div class="chart-title">CAC vs LTV Impact</div>
+                        <div class="chart" id="cacLtvChart"></div>
+                    </div>
+
+                    <div class="chart-container">
+                        <div class="chart-title">Funnel Conversion Impact</div>
+                        <div class="chart" id="funnelChart"></div>
+                    </div>
+                </div>
+
+                <!-- Insights Panel -->
+                <div class="insights-panel">
+                    <div class="insights-title">📈 Executive Insights & Recommendations</div>
+                    <div id="insightsList">
+                        <div class="insight-item">Current scenario matches production baseline</div>
+                        <div class="insight-item">Adjust parameters to see strategic impact</div>
+                        <div class="insight-item">Recommendations update in real-time</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Current baseline values (from production data)
+        const baseline = {
+            ltvCac: 3.4,
+            payback: 8.2,
+            revenue: 2400000,
+            cacEfficiency: 42,
+            cac: 1200,
+            ltv: 4080,
+            conversion: 3.2,
+            marketingSpend: 150000,
+            customers: 125
+        };
+
+        // Scenario state
+        let currentScenario = {
+            spendIncrease: 0,
+            channelMix: 50,
+            qualityImprovement: 0,
+            cycleReduction: 0,
+            priceIncrease: 0,
+            retentionImprovement: 0,
+            attributionModel: 'last_touch'
+        };
+
+        // DOM Elements
+        const sliders = {
+            spend: document.getElementById('spendSlider'),
+            channel: document.getElementById('channelSlider'),
+            quality: document.getElementById('qualitySlider'),
+            cycle: document.getElementById('cycleSlider'),
+            price: document.getElementById('priceSlider'),
+            retention: document.getElementById('retentionSlider')
+        };
+
+        const values = {
+            spend: document.getElementById('spendValue'),
+            channel: document.getElementById('channelValue'),
+            quality: document.getElementById('qualityValue'),
+            cycle: document.getElementById('cycleValue'),
+            price: document.getElementById('priceValue'),
+            retention: document.getElementById('retentionValue')
+        };
+
+        const metrics = {
+            ltvCacRatio: document.getElementById('ltvCacRatio'),
+            paybackPeriod: document.getElementById('paybackPeriod'),
+            projectedRevenue: document.getElementById('projectedRevenue'),
+            cacEfficiency: document.getElementById('cacEfficiency'),
+            ltvCacChange: document.getElementById('ltvCacChange'),
+            paybackChange: document.getElementById('paybackChange'),
+            revenueChange: document.getElementById('revenueChange'),
+            efficiencyChange: document.getElementById('efficiencyChange')
+        };
+
+        const insightsList = document.getElementById('insightsList');
+        const applyBtn = document.getElementById('applyScenario');
+        const resetBtn = document.getElementById('resetScenario');
+        const toggleBtns = document.querySelectorAll('.toggle-btn');
+
+        // Initialize sliders
+        Object.keys(sliders).forEach(key => {
+            sliders[key].addEventListener('input', updateSliderValue);
+        });
+
+        // Initialize toggle buttons
+        toggleBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                toggleBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentScenario.attributionModel = btn.dataset.model;
+                calculateScenario();
+            });
+        });
+
+        // Apply scenario
+        applyBtn.addEventListener('click', calculateScenario);
+
+        // Reset scenario
+        resetBtn.addEventListener('click', resetScenario);
+
+        // Update slider display
+        function updateSliderValue(e) {
+            const slider = e.target;
+            const value = parseInt(slider.value);
+            const id = slider.id.replace('Slider', '');
+
+            // Update display value
+            if (id === 'channel') {
+                if (value < 33) values.channel.textContent = 'Efficiency Focus';
+                else if (value < 66) values.channel.textContent = 'Balanced';
+                else values.channel.textContent = 'Growth Focus';
+            } else {
+                values[id].textContent = value > 0 ? `+${value}%` : `${value}%`;
+            }
+
+            // Update scenario state
+            currentScenario[id + (id === 'channel' ? 'Mix' : 'Increase')] = value;
+        }
+
+        // Calculate scenario impact
+        function calculateScenario() {
+            // Calculate impacts based on scenario
+            const impacts = {
+                // CAC impact: spend increase increases CAC, quality improvement decreases CAC
+                cac: baseline.cac * (1 + currentScenario.spendIncrease / 100) * (1 - currentScenario.qualityImprovement / 200),
+
+                // LTV impact: price increase and retention improvement increase LTV
+                ltv: baseline.ltv * (1 + currentScenario.priceIncrease / 100) * (1 + currentScenario.retentionImprovement / 100),
+
+                // Conversion impact: quality improvement and sales cycle reduction improve conversion
+                conversion: baseline.conversion * (1 + currentScenario.qualityImprovement / 100) * (1 + currentScenario.cycleReduction / 100),
+
+                // Marketing spend impact
+                marketingSpend: baseline.marketingSpend * (1 + currentScenario.spendIncrease / 100),
+
+                // Customer acquisition impact
+                customers: baseline.customers * (1 + currentScenario.spendIncrease / 200) * (1 + currentScenario.qualityImprovement / 100)
+            };
+
+            // Calculate derived metrics
+            const ltvCac = impacts.ltv / impacts.cac;
+            const payback = impacts.cac / (impacts.ltv / 12); // Months to recover CAC from monthly LTV
+            const revenue = impacts.customers * impacts.ltv;
+            const efficiency = 100 * (1 - (impacts.cac / baseline.cac));
+
+            // Update UI
+            updateMetrics(ltvCac, payback, revenue, efficiency, baseline);
+            updateCharts(impacts);
+            updateInsights(impacts, ltvCac, payback);
+        }
+
+        // Update metrics display
+        function updateMetrics(ltvCac, payback, revenue, efficiency, baseline) {
+            metrics.ltvCacRatio.textContent = ltvCac.toFixed(1);
+            metrics.paybackPeriod.textContent = payback.toFixed(1);
+            metrics.projectedRevenue.textContent = `$${(revenue / 1000000).toFixed(1)}M`;
+            metrics.cacEfficiency.textContent = `${Math.min(100, Math.max(0, efficiency)).toFixed(0)}%`;
+
+            // Update changes
+            const ltvCacChange = ((ltvCac - baseline.ltvCac) / baseline.ltvCac * 100).toFixed(1);
+            const paybackChange = (payback - baseline.payback).toFixed(1);
+            const revenueChange = ((revenue - baseline.revenue) / 1000).toFixed(0);
+            const efficiencyChange = (efficiency - baseline.cacEfficiency).toFixed(1);
+
+            metrics.ltvCacChange.textContent = `${ltvCacChange >= 0 ? '+' : ''}${ltvCacChange}%`;
+            metrics.paybackChange.textContent = `${paybackChange >= 0 ? '+' : ''}${paybackChange} months`;
+            metrics.revenueChange.textContent = `${revenueChange >= 0 ? '+' : ''}$${revenueChange}K`;
+            metrics.efficiencyChange.textContent = `${efficiencyChange >= 0 ? '+' : ''}${efficiencyChange}%`;
+
+            // Update change colors
+            metrics.ltvCacChange.className = `metric-change ${ltvCacChange >= 0 ? 'positive' : 'negative'}`;
+            metrics.paybackChange.className = `metric-change ${paybackChange <= 0 ? 'positive' : 'negative'}`;
+            metrics.revenueChange.className = `metric-change ${revenueChange >= 0 ? 'positive' : 'negative'}`;
+            metrics.efficiencyChange.className = `metric-change ${efficiencyChange >= 0 ? 'positive' : 'negative'}`;
+        }
+
+        // Update charts
+        function updateCharts(impacts) {
+            // Simple chart drawing (in a real implementation, use Chart.js or similar)
+            const cacLtvChart = document.getElementById('cacLtvChart');
+            const funnelChart = document.getElementById('funnelChart');
+
+            // CAC vs LTV chart
+            cacLtvChart.innerHTML = `
+                <div style="display: flex; height: 100%; align-items: flex-end; padding: 20px; gap: 40px; justify-content: center;">
+                    <div style="text-align: center;">
+                        <div style="width: 60px; height: ${(impacts.cac / 2000) * 100}%; background: #e74c3c; margin: 0 auto 10px;"></div>
+                        <div style="font-weight: 600; color: #2c3e50;">CAC</div>
+                        <div style="font-size: 0.9rem; color: #6c757d;">$${impacts.cac.toFixed(0)}</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="width: 60px; height: ${(impacts.ltv / 6000) * 100}%; background: #2ecc71; margin: 0 auto 10px;"></div>
+                        <div style="font-weight: 600; color: #2c3e50;">LTV</div>
+                        <div style="font-size: 0.9rem; color: #6c757d;">$${impacts.ltv.toFixed(0)}</div>
+                    </div>
+                </div>
+            `;
+
+            // Funnel chart
+            const stages = ['Leads', 'MQLs', 'Demos', 'Trials', 'Customers'];
+            const widths = [100, 70, 50, 35, 20].map(w => w * (1 + currentScenario.qualityImprovement / 100));
+
+            funnelChart.innerHTML = `
+                <div style="height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 15px;">
+                    ${stages.map((stage, i) => `
+                        <div style="display: flex; align-items: center;">
+                            <div style="width: 100px; color: #2c3e50; font-size: 0.9rem;">${stage}</div>
+                            <div style="flex: 1; position: relative;">
+                                <div style="width: ${widths[i]}%; height: 30px; background: ${['#3498db', '#2ecc71', '#f39c12', '#e74c3c', '#9b59b6'][i]}; 
+                                     border-radius: 4px; transition: width 0.5s ease;"></div>
+                                <div style="position: absolute; right: 10px; top: 6px; color: white; font-weight: 600;">
+                                    ${i === stages.length - 1 ? impacts.conversion.toFixed(1) + '%' : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        // Update insights
+        function updateInsights(impacts, ltvCac, payback) {
+            const insights = [];
+
+            // LTV:CAC insights
+            if (ltvCac > 4) {
+                insights.push("Excellent LTV:CAC ratio indicates strong profitability");
+            } else if (ltvCac > 3) {
+                insights.push("Healthy LTV:CAC ratio within target range");
+            } else if (ltvCac > 2) {
+                insights.push("Moderate LTV:CAC ratio suggests optimization opportunities");
+            } else {
+                insights.push("Low LTV:CAC ratio indicates potential profitability issues");
+            }
+
+            // Payback period insights
+            if (payback < 6) {
+                insights.push("Fast payback period allows for aggressive reinvestment");
+            } else if (payback < 12) {
+                insights.push("Payback period within acceptable range");
+            } else {
+                insights.push("Extended payback period may impact cash flow");
+            }
+
+            // CAC insights
+            if (impacts.cac > baseline.cac * 1.2) {
+                insights.push("CAC increased significantly - consider efficiency improvements");
+            } else if (impacts.cac < baseline.cac * 0.8) {
+                insights.push("CAC efficiency improved - opportunity to scale investment");
+            }
+
+            // Scenario-specific insights
+            if (currentScenario.priceIncrease > 0) {
+                insights.push(`Price increase of ${currentScenario.priceIncrease}% should improve LTV`);
+            }
+
+            if (currentScenario.qualityImprovement > 0) {
+                insights.push(`Lead quality improvement reduces CAC and improves conversion`);
+            }
+
+            if (currentScenario.spendIncrease > 20) {
+                insights.push("Aggressive spend increase may require monitoring CAC inflation");
+            }
+
+            // Attribution model insight
+            insights.push(`Using ${currentScenario.attributionModel.replace('_', '-')} attribution model`);
+
+            // Update insights list
+            insightsList.innerHTML = insights.map(insight =>
+                `<div class="insight-item">${insight}</div>`
+            ).join('');
+        }
+
+        // Reset scenario to baseline
+        function resetScenario() {
+            // Reset sliders
+            sliders.spend.value = 0;
+            sliders.channel.value = 50;
+            sliders.quality.value = 0;
+            sliders.cycle.value = 0;
+            sliders.price.value = 0;
+            sliders.retention.value = 0;
+
+            // Reset display values
+            values.spend.textContent = "0%";
+            values.channel.textContent = "Balanced";
+            values.quality.textContent = "0%";
+            values.cycle.textContent = "0%";
+            values.price.textContent = "0%";
+            values.retention.textContent = "0%";
+
+            // Reset scenario state
+            currentScenario = {
+                spendIncrease: 0,
+                channelMix: 50,
+                qualityImprovement: 0,
+                cycleReduction: 0,
+                priceIncrease: 0,
+                retentionImprovement: 0,
+                attributionModel: 'last_touch'
+            };
+
+            // Reset toggles
+            toggleBtns.forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.model === 'last_touch') {
+                    btn.classList.add('active');
+                }
+            });
+
+            // Calculate baseline scenario
+            calculateScenario();
+        }
+
+        // Initialize
+        window.onload = function () {
+            calculateScenario();
+        };
+    </script>
+</body>
+
+</html>

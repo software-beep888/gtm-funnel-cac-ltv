@@ -1,0 +1,74 @@
+
+---
+
+## **dbt_project/dbt_project.yml**
+```yaml
+name: gtm_analytics
+version: '1.0.0'
+config-version: 2
+
+profile: gtm_analytics
+
+model-paths: ["models"]
+analysis-paths: ["analysis"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  gtm_analytics:
+    staging:
+      +materialized: view
+      +schema: staging
+      +tags: ["staging", "daily"]
+      
+    marts:
+      +materialized: table
+      +schema: marts
+      +tags: ["marts", "business"]
+      funnel:
+        +materialized: incremental
+        +tags: ["funnel", "incremental"]
+      finance:
+        +materialized: table
+        +tags: ["finance", "monthly"]
+        
+    finance:
+      +materialized: table
+      +schema: finance
+      +tags: ["finance", "attribution"]
+
+seeds:
+  gtm_analytics:
+    +enabled: true
+    +quote_columns: false
+    +column_types:
+      lead_id: varchar(50)
+      created_at: timestamp
+      channel: varchar(50)
+
+tests:
+  gtm_analytics:
+    +severity: warn
+    data:
+      +where: "created_at >= date_add(current_date(), interval -90 day)"
+      
+vars:
+  start_date: "2023-01-01"
+  attribution_model: "multi_touch"
+  default_currency: "USD"
+  
+on-run-start:
+  - "{{ log('Starting GTM Analytics run', info=true) }}"
+  - "{{ check_for_new_data() }}"
+  
+on-run-end:
+  - "{{ log('GTM Analytics run completed', info=true) }}"
+  - "{{ send_slack_notification() }}"
+  - "{{ update_refresh_log() }}"

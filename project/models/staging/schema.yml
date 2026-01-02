@@ -1,0 +1,144 @@
+version: 2
+
+models:
+  - name: stg_leads
+    description: "Cleaned leads data from marketing automation platform"
+    columns:
+      - name: lead_id
+        description: "Unique identifier for the lead"
+        tests:
+          - unique
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: "LENGTH(lead_id) >= 3"
+              
+      - name: created_at
+        description: "Timestamp when lead was created"
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              column_name: created_at
+              min_value: '2023-01-01'
+              max_value: '2025-12-31'
+              
+      - name: channel
+        description: "Marketing channel that generated the lead"
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_in_set:
+              column_name: channel
+              value_set: ['paid_search', 'social', 'organic', 'referral', 'content', 'email', 'direct', 'affiliate']
+              
+      - name: lead_score
+        description: "Lead score from marketing automation (1-100)"
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              column_name: lead_score
+              min_value: 1
+              max_value: 100
+              
+      - name: converted_to_opportunity
+        description: "Whether the lead converted to an opportunity"
+        
+      - name: _loaded_at
+        description: "Timestamp when this record was loaded"
+        tests:
+          - not_null
+          
+    tests:
+      - dbt_utils.recency:
+          field: created_at
+          datepart: day
+          interval: 1
+          
+      - dbt_utils.accepted_range:
+          field: lead_score
+          min_value: 0
+          max_value: 100
+          
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          min_value: 1000
+          max_value: 5000000
+
+  - name: stg_opportunities
+    description: "Cleaned opportunities data from CRM"
+    columns:
+      - name: opportunity_id
+        description: "Unique identifier for the opportunity"
+        tests:
+          - unique
+          - not_null
+          
+      - name: lead_id
+        description: "Foreign key to stg_leads"
+        tests:
+          - relationships:
+              to: ref('stg_leads')
+              field: lead_id
+              
+      - name: stage
+        description: "Current stage of the opportunity"
+        tests:
+          - dbt_expectations.expect_column_values_to_be_in_set:
+              column_name: stage
+              value_set: ['demo', 'trial', 'negotiation', 'closed_won', 'closed_lost']
+              
+      - name: deal_size
+        description: "Value of the opportunity in USD"
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              column_name: deal_size
+              min_value: 0
+              max_value: 1000000
+
+  - name: stg_customers
+    description: "Cleaned customers data from billing system"
+    columns:
+      - name: customer_id
+        description: "Unique identifier for the customer"
+        tests:
+          - unique
+          - not_null
+          
+      - name: opportunity_id
+        description: "Foreign key to stg_opportunities"
+        tests:
+          - relationships:
+              to: ref('stg_opportunities')
+              field: opportunity_id
+              
+      - name: onboarded_at
+        description: "Date when customer was onboarded"
+        tests:
+          - not_null
+          
+      - name: monthly_recurring_revenue
+        description: "Monthly recurring revenue from this customer"
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              column_name: monthly_recurring_revenue
+              min_value: 0
+              max_value: 50000
+
+  - name: stg_marketing_spend
+    description: "Cleaned marketing spend data from ad platforms"
+    columns:
+      - name: date
+        description: "Date of the marketing spend"
+        tests:
+          - not_null
+          
+      - name: channel
+        description: "Marketing channel"
+        tests:
+          - dbt_expectations.expect_column_values_to_be_in_set:
+              column_name: channel
+              value_set: ['paid_search', 'social', 'organic', 'referral', 'content', 'email', 'display']
+              
+      - name: spend
+        description: "Amount spent in USD"
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              column_name: spend
+              min_value: 0
+              max_value: 100000

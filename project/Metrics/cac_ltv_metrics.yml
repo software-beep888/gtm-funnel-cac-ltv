@@ -1,0 +1,116 @@
+version: 2
+
+metrics:
+  - name: marketing_spend
+    label: "Marketing Spend"
+    description: "Total marketing expenditure"
+    type: simple
+    type_params:
+      measure: 
+        name: total_spend
+    meta:
+      category: "Cost"
+      business_owner: "Marketing"
+      sla: "daily"
+      format: "currency_usd"
+      
+  - name: cac
+    label: "Customer Acquisition Cost"
+    description: "Average cost to acquire a customer"
+    type: derived
+    type_params:
+      expr: "{{ metric('marketing_spend') }} / {{ metric('customers') }}"
+      metrics:
+        - name: marketing_spend
+        - name: customers
+    meta:
+      category: "Efficiency"
+      target: 1200.00
+      format: "currency_usd"
+      
+  - name: ltv
+    label: "Lifetime Value"
+    description: "Average lifetime value of a customer"
+    type: simple
+    type_params:
+      measure: 
+        name: ltv_12mo_projected
+    meta:
+      category: "Value"
+      target: 4000.00
+      format: "currency_usd"
+      
+  - name: ltv_cac_ratio
+    label: "LTV:CAC Ratio"
+    description: "Ratio of lifetime value to acquisition cost"
+    type: derived
+    type_params:
+      expr: "{{ metric('ltv') }} / {{ metric('cac') }}"
+      metrics:
+        - name: ltv
+        - name: cac
+    meta:
+      category: "Profitability"
+      target: 3.0
+      format: "number"
+      thresholds:
+        - value: 1.0
+          color: "red"
+          label: "Danger"
+        - value: 2.0
+          color: "yellow"
+          label: "Warning"
+        - value: 3.0
+          color: "green"
+          label: "Healthy"
+          
+  - name: payback_period
+    label: "Payback Period"
+    description: "Months to recover customer acquisition cost"
+    type: derived
+    type_params:
+      expr: "{{ metric('cac') }} / {{ metric('avg_mrr') }}"
+      metrics:
+        - name: cac
+        - name: avg_mrr
+    meta:
+      category: "Efficiency"
+      target: 12
+      format: "number"
+      
+  - name: marketing_roi
+    label: "Marketing ROI"
+    description: "Return on marketing investment"
+    type: derived
+    type_params:
+      expr: "({{ metric('ltv') }} - {{ metric('cac') }}) / {{ metric('cac') }}"
+      metrics:
+        - name: ltv
+        - name: cac
+    meta:
+      category: "Profitability"
+      target: 2.0
+      format: "percent"
+      
+  - name: cac_efficiency_score
+    label: "CAC Efficiency Score"
+    description: "Relative efficiency of CAC (0-100)"
+    type: simple
+    type_params:
+      measure: 
+        name: cac_efficiency_score
+    meta:
+      category: "Performance"
+      target: 75
+      format: "number"
+      
+  - name: ltv_growth_rate
+    label: "LTV Growth Rate"
+    description: "Monthly growth in customer lifetime value"
+    type: derived
+    type_params:
+      expr: "({{ metric('ltv', grain='month') }} - LAG({{ metric('ltv', grain='month') }}, 1)) / LAG({{ metric('ltv', grain='month') }}, 1)"
+    meta:
+      category: "Growth"
+      target: 0.02
+      format: "percent"

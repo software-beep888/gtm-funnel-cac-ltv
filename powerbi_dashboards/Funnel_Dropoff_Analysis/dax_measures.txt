@@ -1,0 +1,68 @@
+-- Funnel Dropoff Analysis - Key DAX Measures
+
+-- 1. Funnel Stage Metrics
+Leads = CALCULATE(SUM('Funnel'[leads]), ALLSELECTED('Funnel'))
+MQLs = CALCULATE(SUM('Funnel'[mqls]), ALLSELECTED('Funnel'))
+Demos = CALCULATE(SUM('Funnel'[demos]), ALLSELECTED('Funnel'))
+Trials = CALCULATE(SUM('Funnel'[trials]), ALLSELECTED('Funnel'))
+Customers = CALCULATE(SUM('Funnel'[customers]), ALLSELECTED('Funnel'))
+
+-- 2. Conversion Rates
+Lead to MQL Rate = DIVIDE([MQLs], [Leads], BLANK())
+MQL to Demo Rate = DIVIDE([Demos], [MQLs], BLANK())
+Demo to Trial Rate = DIVIDE([Trials], [Demos], BLANK())
+Trial to Customer Rate = DIVIDE([Customers], [Trials], BLANK())
+Overall Conversion Rate = DIVIDE([Customers], [Leads], BLANK())
+
+-- 3. Revenue at Each Stage (Estimated)
+Revenue at Lead Stage = [Leads] * [Average Revenue per Lead]
+Revenue at MQL Stage = [MQLs] * [Average Revenue per MQL]
+Revenue at Demo Stage = [Demos] * [Average Revenue per Demo]
+Revenue at Trial Stage = [Trials] * [Average Revenue per Trial]
+Actual Revenue = CALCULATE(SUM('Funnel'[won_revenue]), ALLSELECTED('Funnel'))
+
+-- 4. Revenue Leakage
+Revenue Leakage Lead to MQL = [Revenue at Lead Stage] - [Revenue at MQL Stage]
+Revenue Leakage MQL to Demo = [Revenue at MQL Stage] - [Revenue at Demo Stage]
+Revenue Leakage Demo to Trial = [Revenue at Demo Stage] - [Revenue at Trial Stage]
+Revenue Leakage Trial to Customer = [Revenue at Trial Stage] - [Actual Revenue]
+Total Revenue Leakage = [Revenue at Lead Stage] - [Actual Revenue]
+
+-- 5. Stage Efficiency Score
+Stage Efficiency Score = 
+VAR MaxConversion = MAXX(ALLSELECTED('Funnel'), [Overall Conversion Rate])
+VAR CurrentConversion = [Overall Conversion Rate]
+RETURN DIVIDE(CurrentConversion, MaxConversion, 0) * 100
+
+-- 6. Bottleneck Identification
+Bottleneck Stage = 
+VAR Rates = {
+    ("Lead→MQL", [Lead to MQL Rate]),
+    ("MQL→Demo", [MQL to Demo Rate]),
+    ("Demo→Trial", [Demo to Trial Rate]),
+    ("Trial→Customer", [Trial to Customer Rate])
+}
+VAR MinRate = MINX(Rates, [Value])
+RETURN MAXX(FILTER(Rates, [Value] = MinRate), [Stage])
+
+-- 7. Time in Stage Metrics
+Avg Days in Demo = CALCULATE(AVERAGE('Funnel'[avg_demo_days]), ALLSELECTED('Funnel'))
+Avg Days in Trial = CALCULATE(AVERAGE('Funnel'[avg_trial_days]), ALLSELECTED('Funnel'))
+Total Sales Cycle = [Avg Days in Demo] + [Avg Days in Trial]
+
+-- 8. Funnel Velocity
+Funnel Velocity = DIVIDE([Actual Revenue], [Total Sales Cycle], 0)
+
+-- 9. Trend Analysis
+Conversion Rate Trend = 
+VAR CurrentRate = [Overall Conversion Rate]
+VAR PreviousRate = CALCULATE([Overall Conversion Rate], 
+    DATEADD('Date'[Date], -1, MONTH))
+RETURN DIVIDE(CurrentRate - PreviousRate, PreviousRate, 0)
+
+-- 10. Target Performance
+Vs Target Conversion = [Overall Conversion Rate] - [Target Conversion Rate]
+Target Status = 
+IF([Vs Target Conversion] >= 0, 
+    "Above Target", 
+    "Below Target")
